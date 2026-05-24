@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis — Your Health Companion</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Nunito+Sans:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #fdf8f2;
+            --bg2: #f5ede0;
+            --surface: #ffffff;
+            --surface2: #fef9f4;
+            --border: rgba(180, 120, 60, 0.12);
+            --border-h: rgba(180, 120, 60, 0.25);
+            --text: #2d2016;
+            --text2: #7a5c3a;
+            --text3: #b8966a;
+            --accent: #e07b2a;
+            --accent-light: #fff0e0;
+            --accent-deep: #c05e10;
+            --green: #2eaa72;
+            --green-light: #e6f9f0;
+            --green-deep: #1d8055;
+            --blue: #3a8fd4;
+            --blue-light: #e8f3fc;
+            --blue-deep: #1a6db0;
+            --red: #e04040;
+            --red-light: #ffeaea;
+            --red-deep: #b82020;
+            --purple: #8a50d8;
+            --purple-light: #f3eeff;
+            --r: 16px;
+            --r2: 24px;
+            --r3: 32px;
+            --font: 'Nunito', system-ui, sans-serif;
+            --font2: 'Nunito Sans', system-ui, sans-serif;
+            --shadow: 0 4px 24px rgba(180, 100, 30, 0.10);
+            --shadow-h: 0 8px 40px rgba(180, 100, 30, 0.18);
+            --shadow-sm: 0 2px 10px rgba(180, 100, 30, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5
+        }
+
+        /* ── LIVE BG ── */
+        .bg-orbs {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: orb-float 12s ease-in-out infinite alternate
+        }
+
+        .orb1 {
+            width: 500px;
+            height: 500px;
+            background: rgba(224, 123, 42, 0.12);
+            top: -100px;
+            left: -100px;
+            animation-duration: 14s
+        }
+
+        .orb2 {
+            width: 400px;
+            height: 400px;
+            background: rgba(46, 170, 114, 0.10);
+            top: 30%;
+            right: -80px;
+            animation-duration: 18s;
+            animation-delay: -5s
+        }
+
+        .orb3 {
+            width: 350px;
+            height: 350px;
+            background: rgba(58, 143, 212, 0.10);
+            bottom: -80px;
+            left: 20%;
+            animation-duration: 16s;
+            animation-delay: -8s
+        }
+
+        .orb4 {
+            width: 300px;
+            height: 300px;
+            background: rgba(138, 80, 216, 0.07);
+            top: 60%;
+            right: 20%;
+            animation-duration: 20s;
+            animation-delay: -3s
+        }
+
+        @keyframes orb-float {
+            0% {
+                transform: translate(0, 0) scale(1)
+            }
+
+            100% {
+                transform: translate(40px, 30px) scale(1.1)
+            }
+        }
+
+        /* ── LAYOUT ── */
+        .shell {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+            position: relative;
+            z-index: 1
+        }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            background: var(--surface);
+            border-right: 1.5px solid var(--border);
+            padding: 1.5rem 1.25rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            box-shadow: 4px 0 30px rgba(180, 100, 30, 0.06);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.5rem 0.5rem 2rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--accent), #f0a050);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(224, 123, 42, 0.35);
+            flex-shrink: 0;
+        }
+
+        .logo-icon i {
+            font-size: 24px;
+            color: #fff
+        }
+
+        .logo-text {
+            flex: 1
+        }
+
+        .logo-name {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -0.02em
+        }
+
+        .logo-sub {
+            font-size: 11px;
+            color: var(--text3);
+            font-weight: 500
+        }
+
+        .logo-pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            flex-shrink: 0;
+            animation: pulse-dot 2.5s ease-in-out infinite
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(46, 170, 114, 0.5)
+            }
+
+            50% {
+                opacity: 0.7;
+                transform: scale(0.85);
+                box-shadow: 0 0 0 6px rgba(46, 170, 114, 0)
+            }
+        }
+
+        .nav-section {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text3);
+            padding: 1.25rem 12px 6px;
+            opacity: 0.8
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 14px;
+            border-radius: var(--r);
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text2);
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            transition: all 0.2s;
+            min-height: 50px;
+        }
+
+        .nav-item:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+            transform: translateX(3px)
+        }
+
+        .nav-item.active {
+            background: var(--accent-light);
+            color: var(--accent);
+            border-left: 3px solid var(--accent)
+        }
+
+        .nav-item i {
+            font-size: 22px;
+            flex-shrink: 0;
+            transition: transform 0.2s
+        }
+
+        .nav-item:hover i,
+        .nav-item.active i {
+            transform: scale(1.1)
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--accent);
+            color: #fff;
+            border-radius: 99px;
+            font-size: 11px;
+            padding: 2px 8px;
+            font-weight: 700
+        }
+
+        /* ── MAIN ── */
+        .main {
+            padding: 2rem;
+            overflow-y: auto;
+            background: transparent
+        }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem
+        }
+
+        .greeting {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--text);
+            letter-spacing: -0.02em
+        }
+
+        .greeting span {
+            color: var(--accent)
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 14px
+        }
+
+        .clock-box {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--r);
+            padding: 8px 16px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .clock-time {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 0.02em
+        }
+
+        .clock-date {
+            font-size: 11px;
+            color: var(--text3);
+            font-weight: 600
+        }
+
+        .avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #f0a050);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 800;
+            box-shadow: 0 4px 14px rgba(224, 123, 42, 0.3);
+        }
+
+        /* ── SOS ── */
+        .sos-bar {
+            background: var(--red-light);
+            border: 2px solid var(--red);
+            border-radius: var(--r2);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            animation: sos-breathe 3s ease-in-out infinite;
+        }
+
+        @keyframes sos-breathe {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(224, 64, 64, 0.15)
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(224, 64, 64, 0)
+            }
+        }
+
+        .sos-left {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .sos-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .sos-icon i {
+            font-size: 20px;
+            color: #fff
+        }
+
+        .sos-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--red-deep)
+        }
+
+        .sos-sub {
+            font-size: 12px;
+            color: rgba(180, 40, 40, 0.7);
+            margin-top: 2px;
+            font-weight: 500
+        }
+
+        .sos-btn {
+            background: var(--red);
+            color: #fff;
+            border: none;
+            border-radius: var(--r);
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: var(--font);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 18px rgba(224, 64, 64, 0.4);
+            transition: all 0.2s;
+            min-height: 52px;
+            min-width: 130px;
+            justify-content: center;
+        }
+
+        .sos-btn:hover {
+            transform: scale(1.04);
+            box-shadow: 0 6px 24px rgba(224, 64, 64, 0.5)
+        }
+
+        .sos-btn:active {
+            transform: scale(0.98)
+        }
+
+        /* ── METRICS GRID ── */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 1.5rem
+        }
+
+        .metric-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--r2);
+            padding: 18px 16px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.25s;
+            cursor: default;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--r2);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-h);
+            border-color: var(--border-h)
+        }
+
+        .metric-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .metric-icon i {
+            font-size: 20px
+        }
+
+        .metric-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 4px
+        }
+
+        .metric-val {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.02em;
+            color: var(--text)
+        }
+
+        .metric-val span {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text3)
+        }
+
+        .metric-sub {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text3);
+            margin-top: 4px
+        }
+
+        .m-accent .metric-icon {
+            background: var(--accent-light)
+        }
+
+        .m-accent .metric-icon i {
+            color: var(--accent)
+        }
+
+        .m-blue .metric-icon {
+            background: var(--blue-light)
+        }
+
+        .m-blue .metric-icon i {
+            color: var(--blue)
+        }
+
+        .m-green .metric-icon {
+            background: var(--green-light)
+        }
+
+        .m-green .metric-icon i {
+            color: var(--green)
+        }
+
+        .m-purple .metric-icon {
+            background: var(--purple-light)
+        }
+
+        .m-purple .metric-icon i {
+            color: var(--purple)
+        }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--r2);
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.25s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow)
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem
+        }
+
+        .card-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .card-title-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .card-title-icon i {
+            font-size: 18px
+        }
+
+        /* ── BUTTONS ── */
+        .btn {
+            font-size: 15px;
+            padding: 13px 22px;
+            border: 2px solid var(--border-h);
+            border-radius: var(--r);
+            background: transparent;
+            cursor: pointer;
+            color: var(--text2);
+            font-family: var(--font);
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.18s;
+            min-height: 48px;
+        }
+
+        .btn:hover {
+            background: var(--bg2);
+            color: var(--text);
+            transform: translateY(-1px)
+        }
+
+        .btn:active {
+            transform: scale(0.98)
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #f0a050);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(224, 123, 42, 0.3)
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 6px 22px rgba(224, 123, 42, 0.45);
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent-deep), var(--accent))
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, var(--green), #40c882);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(46, 170, 114, 0.3)
+        }
+
+        .btn-green:hover {
+            box-shadow: 0 6px 22px rgba(46, 170, 114, 0.45);
+            color: #fff
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, var(--blue), #5aaaf0);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(58, 143, 212, 0.3)
+        }
+
+        .btn-blue:hover {
+            box-shadow: 0 6px 20px rgba(58, 143, 212, 0.45);
+            color: #fff
+        }
+
+        .btn-ghost {
+            font-size: 13px;
+            padding: 9px 16px;
+            border: 1.5px solid var(--border-h);
+            border-radius: var(--r);
+            background: transparent;
+            cursor: pointer;
+            color: var(--text2);
+            font-family: var(--font);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s;
+            min-height: 42px
+        }
+
+        .btn-ghost:hover {
+            background: var(--bg2);
+            color: var(--text)
+        }
+
+        .btn-big {
+            font-size: 18px;
+            padding: 18px 32px;
+            border-radius: var(--r2);
+            min-height: 64px;
+            font-weight: 800
+        }
+
+        /* ── GRID ── */
+        .g2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 1.25rem
+        }
+
+        .g3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 1rem
+        }
+
+        /* ── MOOD ── */
+        .feel-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 1.25rem
+        }
+
+        .feel-btn {
+            padding: 18px 8px;
+            border: 2px solid var(--border-h);
+            border-radius: var(--r2);
+            background: var(--surface2);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            font-family: var(--font);
+        }
+
+        .feel-btn:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            transform: scale(1.05)
+        }
+
+        .feel-btn.sel {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            transform: scale(1.05);
+            box-shadow: 0 4px 16px rgba(224, 123, 42, 0.2)
+        }
+
+        .feel-emoji {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 6px
+        }
+
+        .feel-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text2)
+        }
+
+        /* ── WATER ── */
+        .water-hero {
+            text-align: center;
+            padding: 1.5rem 0
+        }
+
+        .water-num {
+            font-size: 72px;
+            font-weight: 800;
+            color: var(--blue);
+            letter-spacing: -0.04em;
+            line-height: 1
+        }
+
+        .water-goal {
+            font-size: 18px;
+            color: var(--text3);
+            font-weight: 600
+        }
+
+        .water-bar-wrap {
+            height: 14px;
+            background: var(--blue-light);
+            border-radius: 99px;
+            margin: 1rem 0;
+            overflow: hidden
+        }
+
+        .water-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue), #5ab4f0);
+            border-radius: 99px;
+            transition: width 0.5s cubic-bezier(.34, 1.56, .64, 1)
+        }
+
+        .cups {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 1.25rem
+        }
+
+        .cup {
+            width: 44px;
+            height: 54px;
+            border-radius: 10px;
+            border: 2px solid var(--border-h);
+            cursor: pointer;
+            background: var(--surface2);
+            transition: all 0.2s;
+            display: flex;
+            align-items: flex-end;
+            padding: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cup.filled {
+            border-color: var(--blue);
+            background: var(--blue-light)
+        }
+
+        .cup.filled::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 65%;
+            background: rgba(58, 143, 212, 0.35);
+            border-radius: 4px 4px 0 0;
+            animation: cup-fill 0.3s ease-out
+        }
+
+        .cup:hover {
+            transform: scale(1.1)
+        }
+
+        @keyframes cup-fill {
+            from {
+                height: 0
+            }
+
+            to {
+                height: 65%
+            }
+        }
+
+        .water-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center
+        }
+
+        /* ── MEDICINE ── */
+        .med-card {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            border-radius: var(--r);
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            margin-bottom: 10px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .med-card:hover {
+            border-color: var(--border-h);
+            box-shadow: var(--shadow-sm)
+        }
+
+        .med-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: var(--green-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .med-icon i {
+            font-size: 22px;
+            color: var(--green)
+        }
+
+        .med-icon.taken {
+            background: var(--green-light)
+        }
+
+        .med-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text)
+        }
+
+        .med-time {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text3);
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 4px
+        }
+
+        .med-action {
+            margin-left: auto;
+            flex-shrink: 0
+        }
+
+        .med-done {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--green-light);
+            border: 2px solid var(--green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--green);
+            font-weight: 700;
+            transition: all 0.2s
+        }
+
+        .med-done:hover {
+            background: var(--green);
+            color: #fff;
+            transform: scale(1.1)
+        }
+
+        .med-done.taken {
+            background: var(--green);
+            color: #fff;
+            cursor: default
+        }
+
+        /* ── MEMORY ── */
+        .mem-input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1rem
+        }
+
+        .mem-input-area input {
+            flex: 1;
+            padding: 14px 16px;
+            font-size: 15px;
+            border: 2px solid var(--border-h);
+            border-radius: var(--r);
+            background: var(--surface2);
+            color: var(--text);
+            font-family: var(--font);
+            font-weight: 500;
+            outline: none;
+            transition: border-color 0.2s
+        }
+
+        .mem-input-area input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(224, 123, 42, 0.1)
+        }
+
+        .mem-item {
+            padding: 14px 16px;
+            border-radius: var(--r);
+            background: var(--surface2);
+            border: 1.5px solid var(--border);
+            margin-bottom: 8px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            transition: border-color 0.2s;
+        }
+
+        .mem-item:hover {
+            border-color: var(--border-h)
+        }
+
+        .mem-body {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text);
+            line-height: 1.5
+        }
+
+        .mem-meta {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-shrink: 0
+        }
+
+        .mem-cat {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 99px;
+            letter-spacing: 0.04em
+        }
+
+        .cat-health {
+            background: var(--green-light);
+            color: var(--green-deep)
+        }
+
+        .cat-medicine {
+            background: var(--accent-light);
+            color: var(--accent-deep)
+        }
+
+        .cat-note {
+            background: var(--purple-light);
+            color: var(--purple)
+        }
+
+        .cat-voice {
+            background: var(--blue-light);
+            color: var(--blue-deep)
+        }
+
+        .cat-water {
+            background: var(--blue-light);
+            color: var(--blue-deep)
+        }
+
+        .cat-emergency {
+            background: var(--red-light);
+            color: var(--red-deep)
+        }
+
+        .cat-email {
+            background: var(--purple-light);
+            color: var(--purple)
+        }
+
+        .mem-time {
+            font-size: 11px;
+            color: var(--text3);
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        /* ── VOICE PAGE ── */
+        .mic-hero {
+            background: linear-gradient(135deg, var(--accent-light), #fff8f0);
+            border-radius: var(--r2);
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-bottom: 1.25rem;
+            border: 2px dashed rgba(224, 123, 42, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mic-hero::before {
+            content: '';
+            position: absolute;
+            inset: -30%;
+            background: radial-gradient(ellipse at 50% 50%, rgba(224, 123, 42, 0.06) 0%, transparent 70%);
+            animation: hero-pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes hero-pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.15)
+            }
+        }
+
+        .mic-ring-wrap {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1.5rem
+        }
+
+        .mic-ring {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #f0a050);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 6px 28px rgba(224, 123, 42, 0.4);
+            transition: all 0.25s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mic-ring:hover {
+            transform: scale(1.06);
+            box-shadow: 0 10px 36px rgba(224, 123, 42, 0.5)
+        }
+
+        .mic-ring.active {
+            background: linear-gradient(135deg, var(--red), #f07070);
+            box-shadow: 0 6px 28px rgba(224, 64, 64, 0.45)
+        }
+
+        .mic-ring i {
+            font-size: 40px;
+            color: #fff
+        }
+
+        .mic-ring-pulse {
+            position: absolute;
+            inset: -12px;
+            border-radius: 50%;
+            border: 3px solid rgba(224, 123, 42, 0.3);
+            animation: ring-wave 2s ease-out infinite;
+        }
+
+        .mic-ring-pulse2 {
+            animation-delay: 0.7s;
+            inset: -24px;
+            border-color: rgba(224, 123, 42, 0.15)
+        }
+
+        .mic-ring.active .mic-ring-pulse {
+            border-color: rgba(224, 64, 64, 0.4);
+            animation: ring-wave-fast 1s ease-out infinite
+        }
+
+        .mic-ring.active .mic-ring-pulse2 {
+            border-color: rgba(224, 64, 64, 0.2);
+            animation-delay: 0.4s
+        }
+
+        @keyframes ring-wave {
+            0% {
+                transform: scale(0.9);
+                opacity: 1
+            }
+
+            100% {
+                transform: scale(1.3);
+                opacity: 0
+            }
+        }
+
+        @keyframes ring-wave-fast {
+            0% {
+                transform: scale(0.9);
+                opacity: 1
+            }
+
+            100% {
+                transform: scale(1.4);
+                opacity: 0
+            }
+        }
+
+        .mic-status {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text2);
+            margin-bottom: 8px
+        }
+
+        .mic-transcript {
+            font-size: 15px;
+            color: var(--text3);
+            font-weight: 500;
+            min-height: 24px;
+            transition: color 0.3s
+        }
+
+        .mic-transcript.has-text {
+            color: var(--text)
+        }
+
+        .vc-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px
+        }
+
+        .vc-btn {
+            padding: 20px 12px;
+            border: 2px solid var(--border);
+            border-radius: var(--r2);
+            background: var(--surface2);
+            cursor: pointer;
+            text-align: center;
+            color: var(--text2);
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s;
+            font-family: var(--font);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            min-height: 90px;
+            justify-content: center;
+        }
+
+        .vc-btn i {
+            font-size: 28px;
+            transition: transform 0.2s
+        }
+
+        .vc-btn:hover {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent);
+            transform: translateY(-2px)
+        }
+
+        .vc-btn:hover i {
+            transform: scale(1.15)
+        }
+
+        .vc-btn.listening {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--accent);
+            animation: vc-pulse 1s ease-in-out infinite
+        }
+
+        @keyframes vc-pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(224, 123, 42, 0.3)
+            }
+
+            50% {
+                box-shadow: 0 0 0 8px rgba(224, 123, 42, 0)
+            }
+        }
+
+        /* ── WEATHER ── */
+        .weather-display {
+            padding: 0.5rem 0
+        }
+
+        .weather-temp {
+            font-size: 52px;
+            font-weight: 800;
+            color: var(--blue);
+            letter-spacing: -0.04em;
+            line-height: 1
+        }
+
+        .weather-info {
+            margin-top: 6px
+        }
+
+        .weather-city {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text)
+        }
+
+        .weather-desc {
+            font-size: 14px;
+            color: var(--text3);
+            font-weight: 600;
+            text-transform: capitalize;
+            margin-top: 3px
+        }
+
+        .weather-detail {
+            font-size: 13px;
+            color: var(--text3);
+            margin-top: 4px;
+            font-weight: 500
+        }
+
+        /* ── INPUTS ── */
+        input[type=text],
+        input[type=email],
+        input[type=password],
+        input[type=tel],
+        input[type=time],
+        input[type=number],
+        textarea,
+        select {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid var(--border-h);
+            border-radius: var(--r);
+            background: var(--surface2);
+            color: var(--text);
+            font-size: 15px;
+            font-family: var(--font);
+            font-weight: 500;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(224, 123, 42, 0.1);
+            background: var(--surface);
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical
+        }
+
+        select option {
+            background: var(--surface)
+        }
+
+        .field-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text2);
+            display: block;
+            margin-bottom: 6px;
+            letter-spacing: 0.02em
+        }
+
+        .field {
+            margin-bottom: 12px
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px
+        }
+
+        .row input {
+            flex: 1
+        }
+
+        /* ── BADGE ── */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 99px;
+            letter-spacing: 0.02em
+        }
+
+        .b-ok {
+            background: var(--green-light);
+            color: var(--green-deep)
+        }
+
+        .b-warn {
+            background: var(--accent-light);
+            color: var(--accent-deep)
+        }
+
+        .b-err {
+            background: var(--red-light);
+            color: var(--red-deep)
+        }
+
+        .b-info {
+            background: var(--blue-light);
+            color: var(--blue-deep)
+        }
+
+        .b-neu {
+            background: var(--bg2);
+            color: var(--text2)
+        }
+
+        /* ── HISTORY ── */
+        .hist-item {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 10px 12px;
+            border-radius: var(--r);
+            background: var(--surface2);
+            margin-bottom: 6px;
+            transition: border-color 0.2s;
+            border: 1.5px solid transparent;
+        }
+
+        .hist-item:hover {
+            border-color: var(--border-h)
+        }
+
+        .hist-time {
+            font-size: 11px;
+            color: var(--text3);
+            font-weight: 700;
+            white-space: nowrap;
+            padding-top: 2px
+        }
+
+        .hist-text {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text2)
+        }
+
+        /* ── CHART ── */
+        .chart-wrap {
+            position: relative;
+            width: 100%;
+            height: 200px
+        }
+
+        /* ── PAGES ── */
+        .page {
+            display: none
+        }
+
+        .page.active {
+            display: block
+        }
+
+        /* ── GMAIL ── */
+        .gmail-status {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            border-radius: var(--r);
+            background: var(--surface2);
+            border: 2px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .gmail-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--text3);
+            flex-shrink: 0
+        }
+
+        .gmail-dot.connected {
+            background: var(--green);
+            animation: pulse-dot 2.5s infinite
+        }
+
+        /* ── MODAL ── */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px)
+        }
+
+        .overlay.show {
+            display: flex
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: var(--r2);
+            padding: 2rem;
+            width: 360px;
+            max-width: 95vw;
+            border: 2px solid var(--red);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            animation: modal-in 0.3s cubic-bezier(.34, 1.56, .64, 1);
+        }
+
+        @keyframes modal-in {
+            from {
+                transform: scale(0.85);
+                opacity: 0
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        .modal-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--red-light);
+            border: 2px solid var(--red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem
+        }
+
+        .modal-icon i {
+            font-size: 30px;
+            color: var(--red)
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--red-deep);
+            text-align: center;
+            margin-bottom: 8px
+        }
+
+        .modal-body {
+            font-size: 14px;
+            color: var(--text2);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            font-weight: 500
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px
+        }
+
+        /* ── NOTIF ── */
+        .notif-area {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .notif {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--r);
+            padding: 12px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 220px;
+            animation: notif-in 0.3s cubic-bezier(.34, 1.56, .64, 1);
+            box-shadow: var(--shadow);
+            color: var(--text);
+        }
+
+        .notif.ok {
+            border-left: 4px solid var(--green)
+        }
+
+        .notif.warn {
+            border-left: 4px solid var(--accent)
+        }
+
+        .notif-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0
+        }
+
+        .notif.ok .notif-icon {
+            background: var(--green-light);
+            color: var(--green)
+        }
+
+        .notif.warn .notif-icon {
+            background: var(--accent-light);
+            color: var(--accent)
+        }
+
+        @keyframes notif-in {
+            from {
+                transform: translateX(120%);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        /* ── SETTINGS ── */
+        .settings-section {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--r2);
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: var(--shadow-sm)
+        }
+
+        .settings-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        /* ── SCROLL ── */
+        ::-webkit-scrollbar {
+            width: 6px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-h);
+            border-radius: 99px
+        }
+
+        /* ── HEALTH SCORE ── */
+        .health-ring-wrap {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            padding: 1rem 0
+        }
+
+        .health-ring-svg {
+            width: 120px;
+            height: 120px;
+            flex-shrink: 0
+        }
+
+        .health-stats {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+
+        .hstat {
+            padding: 10px 14px;
+            border-radius: var(--r);
+            background: var(--surface2);
+            border: 1.5px solid var(--border)
+        }
+
+        .hstat-label {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text3);
+            margin-bottom: 3px
+        }
+
+        .hstat-val {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text)
+        }
+
+        /* ── RESPONSIVE ── */
+        @media(max-width:900px) {
+            .shell {
+                grid-template-columns: 1fr
+            }
+
+            .sidebar {
+                height: auto;
+                position: static;
+                flex-direction: row;
+                flex-wrap: wrap;
+                padding: 1rem;
+                gap: 4px
+            }
+
+            .nav-section {
+                display: none
+            }
+
+            .logo {
+                padding-bottom: 0;
+                width: 100%
+            }
+
+            .metrics {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .g2 {
+                grid-template-columns: 1fr
+            }
+
+            .g3 {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .vc-grid {
+                grid-template-columns: 1fr 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LIVE BG ORBS -->
+    <div class="bg-orbs">
+        <div class="orb orb1"></div>
+        <div class="orb orb2"></div>
+        <div class="orb orb3"></div>
+        <div class="orb orb4"></div>
+    </div>
+
+    <div class="shell">
+
+        <!-- ═══ SIDEBAR ═══ -->
+        <nav class="sidebar">
+            <div class="logo">
+                <div class="logo-icon"><i class="ti ti-robot"></i></div>
+                <div class="logo-text">
+                    <div class="logo-name">Jarvis</div>
+                    <div class="logo-sub">Health Companion</div>
+                </div>
+                <div class="logo-pulse"></div>
+            </div>
+
+            <span class="nav-section">Overview</span>
+            <button class="nav-item active" onclick="nav('dashboard',this)"><i class="ti ti-home"></i>Home</button>
+            <button class="nav-item" onclick="nav('voice',this)"><i class="ti ti-microphone"></i>Voice</button>
+
+            <span class="nav-section">Health</span>
+            <button class="nav-item" onclick="nav('health',this)"><i class="ti ti-heart"></i>Health & Mood</button>
+            <button class="nav-item" onclick="nav('medicine',this)"><i class="ti ti-pill"></i>Medicines<span
+                    class="nav-badge" id="med-badge-nav">3</span></button>
+            <button class="nav-item" onclick="nav('water',this)"><i class="ti ti-droplet"></i>Water</button>
+
+            <span class="nav-section">Tools</span>
+            <button class="nav-item" onclick="nav('email',this)"><i class="ti ti-mail"></i>Gmail</button>
+            <button class="nav-item" onclick="nav('memory',this)"><i class="ti ti-brain"></i>Memory</button>
+
+            <span class="nav-section">System</span>
+            <button class="nav-item" onclick="nav('settings',this)"><i class="ti ti-adjustments"></i>Settings</button>
+        </nav>
+
+        <!-- ═══ MAIN ═══ -->
+        <main class="main">
+            <div class="topbar">
+                <div>
+                    <div class="greeting">Good <span id="greeting-time">day</span>, <span
+                            id="user-name-greet">Joel</span> 👋</div>
+                </div>
+                <div class="topbar-right">
+                    <div class="clock-box">
+                        <div class="clock-time" id="clock">--:--</div>
+                        <div class="clock-date" id="clock-date">—</div>
+                    </div>
+                    <div class="avatar" id="avatarEl">JL</div>
+                </div>
+            </div>
+
+            <!-- ══ DASHBOARD ══ -->
+            <div class="page active" id="page-dashboard">
+                <div class="sos-bar">
+                    <div class="sos-left">
+                        <div class="sos-icon"><i class="ti ti-alert-circle"></i></div>
+                        <div>
+                            <div class="sos-title">Emergency SOS</div>
+                            <div class="sos-sub">Say "help me" or tap the button for emergency</div>
+                        </div>
+                    </div>
+                    <button class="sos-btn" onclick="openSOS()"><i class="ti ti-alert-triangle"></i>SEND SOS</button>
+                </div>
+
+                <div class="metrics">
+                    <div class="metric-card m-accent">
+                        <div class="metric-icon"><i class="ti ti-mood-smile"></i></div>
+                        <div class="metric-label">Mood</div>
+                        <div class="metric-val" id="dash-mood" style="font-size:22px;margin-top:4px">—</div>
+                        <div class="metric-sub">today</div>
+                    </div>
+                    <div class="metric-card m-blue">
+                        <div class="metric-icon"><i class="ti ti-droplet"></i></div>
+                        <div class="metric-label">Water</div>
+                        <div class="metric-val"><span id="dash-water">0</span><span>/8</span></div>
+                        <div class="metric-sub">glasses</div>
+                    </div>
+                    <div class="metric-card m-green">
+                        <div class="metric-icon"><i class="ti ti-pill"></i></div>
+                        <div class="metric-label">Medicines</div>
+                        <div class="metric-val"><span id="dash-meds">0</span><span>/3</span></div>
+                        <div class="metric-sub">taken today</div>
+                    </div>
+                    <div class="metric-card m-purple">
+                        <div class="metric-icon"><i class="ti ti-brain"></i></div>
+                        <div class="metric-label">Memories</div>
+                        <div class="metric-val" id="dash-mems">0</div>
+                        <div class="metric-sub">saved</div>
+                    </div>
+                </div>
+
+                <div class="g2">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">
+                                <div class="card-title-icon" style="background:var(--blue-light)"><i class="ti ti-cloud"
+                                        style="color:var(--blue);font-size:18px"></i></div>Weather
+                            </div>
+                            <button class="btn-ghost" onclick="loadWeather()"><i
+                                    class="ti ti-refresh"></i>Refresh</button>
+                        </div>
+                        <div id="weather-display">
+                            <div style="color:var(--text3);font-size:14px">Loading weather…</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">
+                                <div class="card-title-icon" style="background:var(--accent-light)"><i
+                                        class="ti ti-chart-pie" style="color:var(--accent);font-size:18px"></i></div>
+                                Today's Activity
+                            </div>
+                        </div>
+                        <div class="chart-wrap"><canvas id="activityChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--green-light)"><i class="ti ti-timeline"
+                                    style="color:var(--green);font-size:18px"></i></div>Recent Activity
+                        </div>
+                        <button class="btn-ghost" onclick="renderTimeline()"><i class="ti ti-refresh"></i></button>
+                    </div>
+                    <div id="timeline"></div>
+                </div>
+
+                <div class="card"
+                    style="background:linear-gradient(135deg,#fff8f0,#fff);border-color:rgba(224,123,42,0.2)">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--accent-light)"><i
+                                    class="ti ti-microphone" style="color:var(--accent);font-size:18px"></i></div>Quick
+                            Voice Actions
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap">
+                        <button class="btn btn-accent"
+                            onclick="nav('voice',document.querySelector('.nav-item:nth-child(3)'))"><i
+                                class="ti ti-microphone"></i>Voice command</button>
+                        <button class="btn btn-green" onclick="addWater(1)"><i class="ti ti-droplet"></i>Log
+                            water</button>
+                        <button class="btn btn-blue"
+                            onclick="nav('health',document.querySelector('.nav-item:nth-child(6)'))"><i
+                                class="ti ti-heart"></i>Check mood</button>
+                        <button class="btn-ghost btn"
+                            onclick="nav('medicine',document.querySelector('.nav-item:nth-child(7)'))"><i
+                                class="ti ti-pill"></i>Medicines</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ VOICE ══ -->
+            <div class="page" id="page-voice">
+                <div class="mic-hero">
+                    <div class="mic-ring-wrap">
+                        <button class="mic-ring" id="mainMicBtn" onclick="toggleMainMic()">
+                            <i class="ti ti-microphone"></i>
+                        </button>
+                        <div class="mic-ring-pulse"></div>
+                        <div class="mic-ring-pulse mic-ring-pulse2"></div>
+                    </div>
+                    <div class="mic-status" id="voice-status-text">Tap to speak</div>
+                    <div class="mic-transcript" id="voice-transcript">Say a command…</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--blue-light)"><i class="ti ti-list"
+                                    style="color:var(--blue);font-size:18px"></i></div>Quick Commands
+                        </div>
+                        <span class="badge b-ok" id="vc-status">Ready</span>
+                    </div>
+                    <div class="vc-grid">
+                        <button class="vc-btn" onclick="runVC(this,'send email')"><i class="ti ti-mail"
+                                style="color:var(--blue)"></i>Send Email</button>
+                        <button class="vc-btn" onclick="runVC(this,'remember this')"><i class="ti ti-brain"
+                                style="color:var(--purple)"></i>Remember</button>
+                        <button class="vc-btn" onclick="runVC(this,'health check')"><i class="ti ti-heart"
+                                style="color:var(--red)"></i>Health Check</button>
+                        <button class="vc-btn" onclick="runVC(this,'log water')"><i class="ti ti-droplet"
+                                style="color:var(--blue)"></i>Log Water</button>
+                        <button class="vc-btn" onclick="runVC(this,'medicine update')"><i class="ti ti-pill"
+                                style="color:var(--green)"></i>Medicines</button>
+                        <button class="vc-btn" onclick="runVC(this,'mood check')"><i class="ti ti-mood-smile"
+                                style="color:var(--accent)"></i>Mood Check</button>
+                        <button class="vc-btn" onclick="runVC(this,'weather')"><i class="ti ti-cloud"
+                                style="color:var(--blue)"></i>Weather</button>
+                        <button class="vc-btn" onclick="runVC(this,'take a note')"><i class="ti ti-note"
+                                style="color:var(--purple)"></i>Take Note</button>
+                        <button class="vc-btn" onclick="openSOS()"
+                            style="background:var(--red-light);border-color:var(--red)"><i class="ti ti-alert-triangle"
+                                style="color:var(--red)"></i><span style="color:var(--red-deep)">SOS</span></button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--bg2)"><i class="ti ti-history"
+                                    style="color:var(--text2);font-size:18px"></i></div>Command History
+                        </div>
+                    </div>
+                    <div id="voice-history"></div>
+                </div>
+            </div>
+
+            <!-- ══ HEALTH ══ -->
+            <div class="page" id="page-health">
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--accent-light)"><i
+                                    class="ti ti-mood-smile" style="color:var(--accent);font-size:18px"></i></div>How
+                            are you feeling?
+                        </div>
+                        <button class="btn-ghost" onclick="voiceInput('feelText')"><i
+                                class="ti ti-microphone"></i>Voice</button>
+                    </div>
+                    <div class="feel-grid">
+                        <button class="feel-btn" onclick="setMood(this,'Terrible',1)"><span
+                                class="feel-emoji">😖</span><span class="feel-label">Terrible</span></button>
+                        <button class="feel-btn" onclick="setMood(this,'Poor',2)"><span
+                                class="feel-emoji">😟</span><span class="feel-label">Poor</span></button>
+                        <button class="feel-btn" onclick="setMood(this,'Okay',3)"><span
+                                class="feel-emoji">😐</span><span class="feel-label">Okay</span></button>
+                        <button class="feel-btn" onclick="setMood(this,'Good',4)"><span
+                                class="feel-emoji">🙂</span><span class="feel-label">Good</span></button>
+                        <button class="feel-btn" onclick="setMood(this,'Great',5)"><span
+                                class="feel-emoji">😁</span><span class="feel-label">Great</span></button>
+                    </div>
+                    <div class="row"><input type="text" id="feelText"
+                            placeholder="Describe how you feel in more detail…"><button class="btn btn-accent"
+                            onclick="saveFeeling()"><i class="ti ti-check"></i>Save</button></div>
+                </div>
+
+                <div class="g2">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">
+                                <div class="card-title-icon" style="background:var(--green-light)"><i
+                                        class="ti ti-chart-line" style="color:var(--green);font-size:18px"></i></div>
+                                7-Day Trend
+                            </div>
+                        </div>
+                        <div class="chart-wrap" style="height:220px"><canvas id="healthChart"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="card-title">
+                                <div class="card-title-icon" style="background:var(--blue-light)"><i
+                                        class="ti ti-stethoscope" style="color:var(--blue);font-size:18px"></i></div>
+                                Health Check-In
+                            </div><button class="btn-ghost" onclick="startHealthCheckin()"><i
+                                    class="ti ti-microphone"></i>Voice</button>
+                        </div>
+                        <div class="field"><label class="field-label">Pain level (1–10)</label><input type="number"
+                                id="painLevel" min="1" max="10" placeholder="e.g. 3"></div>
+                        <div class="field"><label class="field-label">Sleep quality</label><select id="sleepQuality">
+                                <option>Good</option>
+                                <option>Fair</option>
+                                <option>Poor</option>
+                            </select></div>
+                        <div class="field"><label class="field-label">Symptoms today</label><input type="text"
+                                id="symptoms" placeholder="e.g. none, headache, tired"></div>
+                        <button class="btn btn-accent" onclick="saveHealthCheckin()"><i
+                                class="ti ti-device-floppy"></i>Save Log</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ MEDICINES ══ -->
+            <div class="page" id="page-medicine">
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--green-light)"><i class="ti ti-pill"
+                                    style="color:var(--green);font-size:18px"></i></div>Today's Medicines
+                        </div>
+                        <button class="btn-ghost" onclick="voiceMedUpdate()"><i class="ti ti-microphone"></i>Voice
+                            update</button>
+                    </div>
+                    <div id="med-list-full"></div>
+                    <div style="margin-top:1.25rem;padding-top:1.25rem;border-top:2px solid var(--border)">
+                        <div style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:12px">Add New
+                            Medicine</div>
+                        <div class="row">
+                            <input type="text" id="newMedName" placeholder="Medicine name">
+                            <input type="time" id="newMedTime" style="width:140px">
+                            <button class="btn btn-green" onclick="addMedicine()"><i class="ti ti-plus"></i>Add</button>
+                            <button class="btn-ghost" onclick="voiceAddMed()"><i class="ti ti-microphone"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--bg2)"><i class="ti ti-history"
+                                    style="color:var(--text2);font-size:18px"></i></div>Medicine Log
+                        </div>
+                    </div>
+                    <div id="med-log-list"></div>
+                </div>
+            </div>
+
+            <!-- ══ WATER ══ -->
+            <div class="page" id="page-water">
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--blue-light)"><i class="ti ti-droplet"
+                                    style="color:var(--blue);font-size:18px"></i></div>Water Intake Today
+                        </div>
+                        <button class="btn-ghost" onclick="resetWater()"><i class="ti ti-refresh"></i>Reset</button>
+                    </div>
+                    <div class="water-hero">
+                        <div class="water-num" id="water-big">0</div>
+                        <div class="water-goal">of 8 glasses</div>
+                    </div>
+                    <div class="water-bar-wrap">
+                        <div class="water-fill" id="water-bar" style="width:0%"></div>
+                    </div>
+                    <div class="cups" id="water-cups"></div>
+                    <div class="water-btns">
+                        <button class="btn btn-big btn-blue" onclick="addWater(1)"><i class="ti ti-plus"></i>Add 1
+                            Glass</button>
+                        <button class="btn btn-big" onclick="addWater(2)"><i class="ti ti-plus"></i>+2 Glasses</button>
+                        <button class="btn-ghost btn" onclick="voiceWater()"><i
+                                class="ti ti-microphone"></i>Voice</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--blue-light)"><i class="ti ti-chart-bar"
+                                    style="color:var(--blue);font-size:18px"></i></div>Weekly Intake
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="waterChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- ══ EMAIL ══ -->
+            <div class="page" id="page-email">
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--blue-light)"><i class="ti ti-lock"
+                                    style="color:var(--blue);font-size:18px"></i></div>Gmail Connection
+                        </div>
+                    </div>
+                    <div class="gmail-status">
+                        <div class="gmail-dot" id="gmail-dot"></div>
+                        <div style="flex:1">
+                            <div style="font-size:14px;font-weight:700;color:var(--text)" id="gmail-status-text">Not
+                                connected</div>
+                            <div style="font-size:12px;color:var(--text3);margin-top:2px">Connect to send emails
+                                directly</div>
+                        </div>
+                        <span class="badge b-neu" id="gmail-badge">Offline</span>
+                    </div>
+                    <div class="row">
+                        <input type="email" id="gmailUser" placeholder="your@gmail.com">
+                        <input type="password" id="gmailPass" placeholder="App password" style="width:200px">
+                        <button class="btn btn-accent" onclick="connectGmail()"><i
+                                class="ti ti-plug"></i>Connect</button>
+                    </div>
+                    <div style="font-size:12px;color:var(--text3);margin-top:4px;font-weight:500">Google Account →
+                        Security → 2-Step Verification → App passwords</div>
+                </div>
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--accent-light)"><i class="ti ti-mail"
+                                    style="color:var(--accent);font-size:18px"></i></div>Compose Email
+                        </div><button class="btn-ghost" onclick="voiceComposeEmail()"><i
+                                class="ti ti-microphone"></i>Dictate</button>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:10px">
+                        <div class="field"><label class="field-label">To</label><input type="email" id="emailTo"
+                                placeholder="recipient@example.com"></div>
+                        <div class="field"><label class="field-label">Subject</label><input type="text"
+                                id="emailSubject" placeholder="Email subject"></div>
+                        <div class="field"><label class="field-label">Message</label>
+                            <div class="row" style="align-items:flex-start">
+                                <textarea id="emailBody" placeholder="Write your message here…"
+                                    style="flex:1"></textarea>
+                                <button class="btn-ghost" onclick="voiceInput('emailBody')"
+                                    style="align-self:flex-start"><i class="ti ti-microphone"></i></button>
+                            </div>
+                        </div>
+                        <button class="btn btn-accent btn-big" onclick="sendEmail()" style="align-self:flex-start"><i
+                                class="ti ti-send"></i>Send Email</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--bg2)"><i class="ti ti-history"
+                                    style="color:var(--text2);font-size:18px"></i></div>Sent History
+                        </div>
+                    </div>
+                    <div id="email-history"></div>
+                </div>
+            </div>
+
+            <!-- ══ MEMORY ══ -->
+            <div class="page" id="page-memory">
+                <div class="card">
+                    <div class="card-head">
+                        <div class="card-title">
+                            <div class="card-title-icon" style="background:var(--purple-light)"><i class="ti ti-brain"
+                                    style="color:var(--purple);font-size:18px"></i></div>Remember Something
+                        </div>
+                    </div>
+                    <div class="mem-input-area">
+                        <input type="text" id="memInput" placeholder="Type or speak something to remember…"
+                            onkeydown="if(event.key==='Enter')saveMemory()">
+                        <button class="btn btn-accent" onclick="saveMemory()"><i
+                                class="ti ti-bookmark"></i>Save</button>
+                        <button class="btn-ghost" onclick="voiceInput('memInput')"><i
+                                class="ti ti-microphone"></i></button>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+                        <span style="font-size:12px;font-weight:700;color:var(--text3);align-self:center">Filter:</span>
+                        <button class="badge b-neu" style="cursor:pointer;padding:6px 14px"
+                            onclick="filterMems('all')">All</button>
+                        <button class="badge"
+                            style="cursor:pointer;padding:6px 14px;background:var(--green-light);color:var(--green-deep)"
+                            onclick="filterMems('health')">Health</button>
+                        <button class="badge"
+                            style="cursor:pointer;padding:6px 14px;background:var(--accent-light);color:var(--accent-deep)"
+                            onclick="filterMems('medicine')">Medicine</button>
+                        <button class="badge"
+                            style="cursor:pointer;padding:6px 14px;background:var(--purple-light);color:var(--purple)"
+                            onclick="filterMems('note')">Notes</button>
+                        <button class="badge"
+                            style="cursor:pointer;padding:6px 14px;background:var(--red-light);color:var(--red-deep)"
+                            onclick="filterMems('emergency')">Emergency</button>
+                    </div>
+                </div>
+                <div id="memory-list"></div>
+            </div>
+
+            <!-- ══ SETTINGS ══ -->
+            <div class="page" id="page-settings">
+                <div class="settings-section">
+                    <div class="settings-title">
+                        <div class="card-title-icon"
+                            style="background:var(--accent-light);width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center">
+                            <i class="ti ti-user" style="color:var(--accent);font-size:18px"></i></div>Profile
+                    </div>
+                    <div class="g2">
+                        <div class="field"><label class="field-label">Your name</label><input type="text" id="s-name"
+                                value="Joel"></div>
+                        <div class="field"><label class="field-label">Wake word</label><input type="text" id="s-wake"
+                                value="jarvis"></div>
+                        <div class="field"><label class="field-label">City (weather)</label><input type="text"
+                                id="s-city" value="Mavelikara"></div>
+                        <div class="field"><label class="field-label">Daily water goal (glasses)</label><input
+                                type="number" id="s-water-goal" value="8" min="4" max="16"></div>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div class="settings-title">
+                        <div class="card-title-icon"
+                            style="background:var(--red-light);width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center">
+                            <i class="ti ti-alert-triangle" style="color:var(--red);font-size:18px"></i></div>Emergency
+                        Contact
+                    </div>
+                    <div class="g3">
+                        <div class="field"><label class="field-label">Name</label><input type="text" id="s-ec-name"
+                                value="Mom"></div>
+                        <div class="field"><label class="field-label">Phone</label><input type="tel" id="s-ec-phone"
+                                placeholder="+91 XXXXX XXXXX"></div>
+                        <div class="field"><label class="field-label">Email</label><input type="email" id="s-ec-email"
+                                placeholder="contact@example.com"></div>
+                    </div>
+                    <div class="field"><label class="field-label">SOS message</label><textarea id="s-sos-msg"
+                            style="min-height:60px">I need help! This is an emergency. Please contact me immediately.</textarea>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div class="settings-title">
+                        <div class="card-title-icon"
+                            style="background:var(--green-light);width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center">
+                            <i class="ti ti-download" style="color:var(--green);font-size:18px"></i></div>Export Config
+                    </div>
+                    <button class="btn btn-green btn-big" onclick="exportConfig()"><i
+                            class="ti ti-download"></i>Download jarvis_config.py</button>
+                    <div style="font-size:13px;color:var(--text3);margin-top:8px;font-weight:500">Replaces the CONFIG
+                        block in jarvis_v2.py</div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- SOS MODAL -->
+    <div class="overlay" id="sos-modal">
+        <div class="modal">
+            <div class="modal-icon"><i class="ti ti-alert-circle"></i></div>
+            <div class="modal-title">Emergency SOS</div>
+            <div class="modal-body">This will send an SMS and open a call to your emergency contact. Only use in a real
+                emergency. Are you sure?</div>
+            <div class="modal-actions">
+                <button class="btn" onclick="closeSOS()" style="flex:1;justify-content:center">Cancel</button>
+                <button class="btn" onclick="confirmSOS()"
+                    style="flex:1;justify-content:center;background:var(--red);color:#fff;border-color:var(--red)"><i
+                        class="ti ti-alert-triangle"></i>Yes, Send SOS</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="notif-area" id="notif-area"></div>
+
+    <script>
+        // ── STATE ──
+        const S = {
+            water: parseInt(localStorage.getItem('jv_water') || '0'),
+            waterGoal: parseInt(localStorage.getItem('jv_wgoal') || '8'),
+            medTaken: JSON.parse(localStorage.getItem('jv_medtaken') || '[]'),
+            memories: JSON.parse(localStorage.getItem('jv_memories') || '[]'),
+            medicines: JSON.parse(localStorage.getItem('jv_meds') || 'null') || [
+                { name: 'Blood Pressure Tablet', time: '08:00' },
+                { name: 'Vitamin D', time: '13:00' },
+                { name: 'Sleep Pill', time: '21:30' },
+            ],
+            moodLog: JSON.parse(localStorage.getItem('jv_moodlog') || '[]'),
+            healthLog: JSON.parse(localStorage.getItem('jv_healthlog') || '[]'),
+            voiceHistory: JSON.parse(localStorage.getItem('jv_vchistory') || '[]'),
+            emailHistory: JSON.parse(localStorage.getItem('jv_emailhist') || '[]'),
+            currentMood: null,
+        };
+
+        // ── CLOCK ──
+        function updateClock() {
+            const now = new Date();
+            const t = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const d = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+            document.getElementById('clock').textContent = t;
+            document.getElementById('clock-date').textContent = d;
+            const h = now.getHours();
+            const g = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+            document.getElementById('greeting-time').textContent = g;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ── GREETING ──
+        function setUserGreeting() {
+            const n = document.getElementById('s-name')?.value || 'Joel';
+            document.getElementById('user-name-greet').textContent = n;
+            document.getElementById('avatarEl').textContent = n.substring(0, 2).toUpperCase();
+        }
+
+        // ── NAV ──
+        function nav(name, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            if (name === 'medicine') renderMedList();
+            if (name === 'water') renderWaterPage();
+            if (name === 'memory') renderMemoryList();
+            if (name === 'health') renderHealthChart();
+            window.scrollTo(0, 0);
+        }
+
+        // ── NOTIFY ──
+        function notify(msg, type = 'ok') {
+            const a = document.getElementById('notif-area');
+            const d = document.createElement('div');
+            d.className = 'notif ' + type;
+            const icon = type === 'ok' ? 'ti-check' : 'ti-alert-triangle';
+            d.innerHTML = `<div class="notif-icon"><i class="ti ${icon}"></i></div>${msg}`;
+            a.appendChild(d);
+            setTimeout(() => d.remove(), 3500);
+        }
+
+        // ── VOICE ──
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let mainRecognizing = false;
+
+        function voiceInput(targetId) {
+            if (!SR) { notify('Use Chrome for voice features', 'warn'); return }
+            const r = new SR(); r.lang = 'en-IN'; r.interimResults = false;
+            r.onresult = e => {
+                const el = document.getElementById(targetId);
+                if (el) el.value = (el.value ? el.value + ' ' : '') + e.results[0][0].transcript;
+            };
+            r.start();
+        }
+
+        function toggleMainMic() {
+            if (!SR) { notify('Use Chrome for voice features', 'warn'); return }
+            const btn = document.getElementById('mainMicBtn');
+            if (mainRecognizing) { mainRecognizing = false; btn.classList.remove('active'); return }
+            const r = new SR(); r.lang = 'en-IN'; r.continuous = false; r.interimResults = true;
+            mainRecognizing = true; btn.classList.add('active');
+            document.getElementById('voice-status-text').textContent = 'Listening… speak now';
+            r.onresult = e => {
+                const t = Array.from(e.results).map(r => r[0].transcript).join('');
+                const el = document.getElementById('voice-transcript');
+                el.textContent = t; el.classList.add('has-text');
+            };
+            r.onend = () => {
+                mainRecognizing = false; btn.classList.remove('active');
+                document.getElementById('voice-status-text').textContent = 'Tap to speak';
+                const txt = document.getElementById('voice-transcript').textContent;
+                if (txt && txt !== 'Say a command…') processVoiceCommand(txt);
+            };
+            r.onerror = () => { mainRecognizing = false; btn.classList.remove('active') };
+            r.start();
+        }
+
+        function runVC(btn, cmd) {
+            if (!SR) { notify('Use Chrome for voice features', 'warn'); return }
+            btn.classList.add('listening');
+            const r = new SR(); r.lang = 'en-IN'; r.interimResults = false;
+            r.onresult = e => { btn.classList.remove('listening'); processVoiceCommand(cmd + ' ' + e.results[0][0].transcript.toLowerCase(), cmd) };
+            r.onerror = () => btn.classList.remove('listening');
+            r.onend = () => btn.classList.remove('listening');
+            r.start();
+        }
+
+        function processVoiceCommand(text, hint) {
+            const c = text.toLowerCase();
+            logVoiceHistory(text);
+            document.getElementById('voice-transcript').textContent = text;
+            if (/sos|emergency|help me|i need help/.test(c)) { openSOS(); return }
+            if (/health check|check in/.test(c)) { startHealthCheckin(); return }
+            if (/i feel|feeling|my mood/.test(c)) { voiceMoodFromText(c); return }
+            if (/mood check/.test(c) || hint === 'mood check') { voiceMoodPrompt(); return }
+            if (/drank|log water|add water|had water/.test(c)) { const n = parseInt(c.match(/\d+/)?.[0] || '1'); addWater(n); return }
+            if (/medicine update|took my medicine/.test(c) || hint === 'medicine update') { voiceMedUpdate(); return }
+            if (/remember|save this|don't forget|note this/.test(c) || hint === 'remember this') {
+                const mem = c.replace(/^(remember|save this|don't forget|note this|that|:)\s*/i, '');
+                if (mem) { saveMemoryText(mem, 'voice'); notify('Saved: ' + mem) } return;
+            }
+            if (/send email|compose email/.test(c) || hint === 'send email') { nav('email'); return }
+            if (/take a note|voice note/.test(c) || hint === 'take a note') {
+                const note = c.replace(/take a note|voice note|save note|:/i, '').trim();
+                if (note) saveMemoryText(note, 'note'); return;
+            }
+            if (/weather/.test(c)) { loadWeather(); nav('dashboard'); return }
+            notify('Command: ' + text.substring(0, 45));
+        }
+
+        function logVoiceHistory(text) {
+            S.voiceHistory.unshift({ text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            S.voiceHistory = S.voiceHistory.slice(0, 20);
+            localStorage.setItem('jv_vchistory', JSON.stringify(S.voiceHistory));
+            renderVoiceHistory();
+        }
+
+        function renderVoiceHistory() {
+            const el = document.getElementById('voice-history');
+            if (!el) return;
+            el.innerHTML = S.voiceHistory.slice(0, 8).map(v => `<div class="hist-item"><span class="hist-time">${v.time}</span><span class="hist-text">${v.text}</span></div>`).join('') || '<div style="font-size:14px;color:var(--text3);padding:8px">No voice commands yet</div>';
+        }
+
+        // ── WEATHER ──
+        function loadWeather() {
+            const el = document.getElementById('weather-display'); if (!el) return;
+            if (!navigator.geolocation) { el.innerHTML = '<div style="color:var(--text3)">Location not supported</div>'; return }
+            el.innerHTML = '<div style="color:var(--text3);font-size:14px">Finding your location…</div>';
+            navigator.geolocation.getCurrentPosition(pos => {
+                const { latitude: lat, longitude: lon } = pos.coords;
+                fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=35ee442fe9f2fba2c30670f85be2b26d&units=metric`)
+                    .then(r => r.json()).then(d => {
+                        el.innerHTML = `<div class="weather-display">
+          <div style="display:flex;align-items:center;gap:20px">
+            <div class="weather-temp">${Math.round(d.main.temp)}°</div>
+            <div class="weather-info">
+              <div class="weather-city">${d.name}</div>
+              <div class="weather-desc">${d.weather[0].description}</div>
+              <div class="weather-detail">Feels ${Math.round(d.main.feels_like)}° · Humidity ${d.main.humidity}%</div>
+            </div>
+          </div>
+        </div>`;
+                    }).catch(() => { el.innerHTML = '<div style="color:var(--red);font-size:14px;font-weight:600">Could not load weather. Check API key.</div>' });
+            }, () => { el.innerHTML = '<div style="color:var(--red);font-size:14px;font-weight:600">Location access denied.</div>' });
+        }
+
+        // ── MOOD ──
+        function setMood(btn, label, score) {
+            document.querySelectorAll('.feel-btn').forEach(b => b.classList.remove('sel'));
+            btn.classList.add('sel');
+            S.currentMood = label;
+            document.getElementById('dash-mood').textContent = label;
+            S.moodLog.push({ label, score, time: new Date().toISOString() });
+            localStorage.setItem('jv_moodlog', JSON.stringify(S.moodLog));
+            saveMemoryText(`Mood: ${label} (${score}/5)`, 'health');
+            notify(`Mood set: ${label}`);
+        }
+
+        function saveFeeling() {
+            const txt = document.getElementById('feelText').value.trim();
+            if (txt) { saveMemoryText('Feeling: ' + txt, 'health'); document.getElementById('feelText').value = ''; notify('Feeling saved!') }
+        }
+
+        function voiceMoodFromText(c) {
+            const map = { great: 5, amazing: 5, wonderful: 5, good: 4, fine: 4, okay: 3, alright: 3, tired: 2, bad: 2, sad: 2, anxious: 2, dizzy: 2, terrible: 1, awful: 1, pain: 1 };
+            let score = 3, label = 'Okay';
+            for (const [w, v] of Object.entries(map)) { if (c.includes(w)) { score = v; label = w.charAt(0).toUpperCase() + w.slice(1); break } }
+            saveMemoryText(`Mood: "${c}" (${score}/5)`, 'health');
+            S.moodLog.push({ label, score, time: new Date().toISOString() });
+            localStorage.setItem('jv_moodlog', JSON.stringify(S.moodLog));
+            notify(`Mood: ${label} (${score}/5)`);
+            document.getElementById('dash-mood').textContent = label;
+        }
+
+        function voiceMoodPrompt() {
+            if (!SR) return; const r = new SR(); r.lang = 'en-IN'; r.interimResults = false;
+            r.onresult = e => voiceMoodFromText(e.results[0][0].transcript.toLowerCase()); r.start();
+        }
+
+        // ── HEALTH CHECKIN ──
+        function saveHealthCheckin() {
+            const pain = document.getElementById('painLevel').value;
+            const sleep = document.getElementById('sleepQuality').value;
+            const symptoms = document.getElementById('symptoms').value;
+            S.healthLog.push({ pain, sleep, symptoms, time: new Date().toISOString() });
+            localStorage.setItem('jv_healthlog', JSON.stringify(S.healthLog));
+            if (pain) saveMemoryText(`Pain: ${pain}/10`, 'health');
+            if (symptoms && symptoms !== 'none') saveMemoryText(`Symptoms: ${symptoms}`, 'health');
+            notify('Health check-in saved!');
+        }
+
+        function startHealthCheckin() {
+            nav('health', null);
+            if (!SR) return;
+            const questions = [{ q: 'Rate your pain from 1 to 10.', target: 'painLevel' }, { q: 'Any symptoms today?', target: 'symptoms' }];
+            let i = 0;
+            function ask() {
+                if (i >= questions.length) { notify('Check-in complete!'); saveHealthCheckin(); return }
+                const { q, target } = questions[i++];
+                const synth = window.speechSynthesis;
+                if (synth) { const u = new SpeechSynthesisUtterance(q); synth.speak(u); u.onend = () => listenInto(target, ask) }
+                else listenInto(target, ask);
+            }
+            ask();
+        }
+
+        function listenInto(targetId, cb) {
+            if (!SR) return; const r = new SR(); r.lang = 'en-IN'; r.interimResults = false;
+            r.onresult = e => { document.getElementById(targetId).value = e.results[0][0].transcript; if (cb) cb() };
+            r.onerror = () => { if (cb) cb() }; r.start();
+        }
+
+        // ── WATER ──
+        function addWater(n) {
+            S.water = Math.min(S.water + n, S.waterGoal);
+            localStorage.setItem('jv_water', S.water);
+            document.getElementById('dash-water').textContent = S.water;
+            renderWaterPage();
+            saveMemoryText(`Drank ${n} glass(es). Total: ${S.water}/${S.waterGoal}`, 'water');
+            notify(`Water logged: ${S.water}/${S.waterGoal} 💧`);
+        }
+
+        function resetWater() { S.water = 0; localStorage.setItem('jv_water', '0'); document.getElementById('dash-water').textContent = '0'; renderWaterPage() }
+
+        function renderWaterPage() {
+            const big = document.getElementById('water-big');
+            const bar = document.getElementById('water-bar');
+            const cups = document.getElementById('water-cups');
+            if (!cups) return;
+            if (big) big.textContent = S.water;
+            if (bar) bar.style.width = Math.round((S.water / S.waterGoal) * 100) + '%';
+            cups.innerHTML = '';
+            for (let i = 0; i < S.waterGoal; i++) {
+                const d = document.createElement('div');
+                d.className = 'cup' + (i < S.water ? ' filled' : '');
+                d.onclick = () => { S.water = i + 1; localStorage.setItem('jv_water', S.water); renderWaterPage() };
+                d.title = `Glass ${i + 1}`;
+                cups.appendChild(d);
+            }
+        }
+
+        function voiceWater() {
+            if (!SR) return; const r = new SR(); r.lang = 'en-IN'; r.interimResults = false;
+            r.onresult = e => { const n = parseInt(e.results[0][0].transcript.toLowerCase().match(/\d+/)?.[0] || '1'); addWater(n) };
+            r.start();
+        }
+
+        // ── MEDICINE ──
+        function renderMedList() {
+            const el = document.getElementById('med-list-full'); if (!el) return;
+            el.innerHTML = S.medicines.map((m, i) => {
+                const taken = S.medTaken.includes(m.name);
+                return `<div class="med-card" onclick="${taken ? '' : ''}" style="${taken ? 'opacity:0.7' : ''}">
+      <div class="med-icon${taken ? ' taken' : ''}"><i class="ti ti-pill"></i></div>
+      <div style="flex:1">
+        <div class="med-name">${m.name}</div>
+        <div class="med-time"><i class="ti ti-clock" style="font-size:12px"></i>${m.time}</div>
+      </div>
+      <div class="med-action">
+        ${taken
+                        ? `<div class="med-done taken" title="Taken"><i class="ti ti-check"></i></div>`
+                        : `<div class="med-done" onclick="event.stopPropagation();markMed('${m.name}',${i})" title="Mark as taken"><i class="ti ti-check"></i></div>`
+                    }
+      </div>
+      <button class="btn-ghost" onclick="event.stopPropagation();S.medicines.splice(${i},1);localStorage.setItem('jv_meds',JSON.stringify(S.medicines));renderMedList()" style="padding:8px 10px"><i class="ti ti-trash"></i></button>
+    </div>`;
+            }).join('');
+            const logEl = document.getElementById('med-log-list');
+            if (logEl) {
+                const log = JSON.parse(localStorage.getItem('jv_medlog') || '[]').reverse().slice(0, 10);
+                logEl.innerHTML = log.map(l => `<div class="hist-item"><span class="hist-time">${new Date(l.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span><span class="hist-text">${l.medicine} <span style="color:var(--green);font-weight:700">${l.status}</span></span></div>`).join('') || '<div style="font-size:14px;color:var(--text3);padding:8px">No medicine logs yet</div>';
+            }
+            const pending = S.medicines.filter(m => !S.medTaken.includes(m.name)).length;
+            const nb = document.getElementById('med-badge-nav');
+            if (nb) { nb.textContent = pending; nb.style.display = pending ? '' : 'none' }
+        }
+
+        function markMed(name, idx) {
+            S.medTaken.push(name);
+            localStorage.setItem('jv_medtaken', JSON.stringify(S.medTaken));
+            const log = JSON.parse(localStorage.getItem('jv_medlog') || '[]');
+            log.push({ medicine: name, time: new Date().toISOString(), status: 'taken' });
+            localStorage.setItem('jv_medlog', JSON.stringify(log));
+            document.getElementById('dash-meds').textContent = S.medTaken.length;
+            saveMemoryText(`Medicine taken: ${name}`, 'medicine');
+            notify(`✓ ${name} marked as taken`);
+            renderMedList();
+        }
+
+        function addMedicine() {
+            const name = document.getElementById('newMedName').value.trim();
+            const time = document.getElementById('newMedTime').value;
+            if (!name || !time) { notify('Enter name and time', 'warn'); return }
+            S.medicines.push({ name, time });
+            localStorage.setItem('jv_meds', JSON.stringify(S.medicines));
+            document.getElementById('newMedName').value = ''; document.getElementById('newMedTime').value = '';
+            renderMedList(); notify(`Added: ${name} at ${time}`);
+        }
+
+        function voiceAddMed() {
+            if (!SR) return; const r = new SR(); r.lang = 'en-IN'; r.interimResults = false;
+            r.onresult = e => { document.getElementById('newMedName').value = e.results[0][0].transcript; notify('Set the time and click Add') };
+            r.start();
+        }
+
+        function voiceMedUpdate() {
+            if (!SR) { notify('Use Chrome', 'warn'); return }
+            let i = 0; const pending = S.medicines.filter(m => !S.medTaken.includes(m.name));
+            if (!pending.length) { notify('All medicines taken! Great job!'); return }
+            function askNext() {
+                if (i >= pending.length) { notify('Medicine update done!'); return }
+                const med = pending[i++]; const synth = window.speechSynthesis;
+                if (synth) {
+                    const u = new SpeechSynthesisUtterance(`Have you taken your ${med.name}?`); synth.speak(u); u.onend = () => {
+                        const r = new SR(); r.lang = 'en-IN'; r.interimResults = false;
+                        r.onresult = e => { if (e.results[0][0].transcript.toLowerCase().includes('yes')) markMed(med.name, 0); askNext() };
+                        r.onerror = askNext; r.start();
+                    }
+                }
+            }
+            askNext();
+        }
+
+        // ── MEMORY ──
+        function saveMemoryText(text, category) {
+            const entry = { text, category: category || 'general', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), timestamp: new Date().toISOString() };
+            S.memories.unshift(entry); S.memories = S.memories.slice(0, 100);
+            localStorage.setItem('jv_memories', JSON.stringify(S.memories));
+            document.getElementById('dash-mems').textContent = S.memories.length;
+            renderMemoryList(); renderTimeline();
+        }
+
+        function saveMemory() {
+            const txt = document.getElementById('memInput').value.trim();
+            if (!txt) return; saveMemoryText(txt, 'voice');
+            document.getElementById('memInput').value = ''; notify('Remembered!');
+        }
+
+        let memFilter = 'all';
+        function filterMems(cat) { memFilter = cat; renderMemoryList() }
+
+        function getCatClass(cat) {
+            const map = { health: 'cat-health', medicine: 'cat-medicine', note: 'cat-note', voice: 'cat-voice', water: 'cat-water', emergency: 'cat-emergency', email: 'cat-email' };
+            return map[cat] || 'cat-voice';
+        }
+
+        function renderMemoryList() {
+            const el = document.getElementById('memory-list'); if (!el) return;
+            let mems = S.memories;
+            if (memFilter !== 'all') mems = mems.filter(m => m.category === memFilter);
+            el.innerHTML = mems.slice(0, 30).map(m => `
+    <div class="mem-item">
+      <div class="mem-body">${m.text}</div>
+      <div class="mem-meta">
+        <span class="mem-cat ${getCatClass(m.category)}">${m.category}</span>
+        <span class="mem-time">${m.time}</span>
+      </div>
+    </div>`).join('') || '<div style="font-size:14px;color:var(--text3);padding:12px;font-weight:500">No memories in this category</div>';
+        }
+
+        // ── GMAIL ──
+        function connectGmail() {
+            const u = document.getElementById('gmailUser').value.trim();
+            const p = document.getElementById('gmailPass').value.trim();
+            if (!u || !p) { notify('Enter Gmail and app password', 'warn'); return }
+            localStorage.setItem('jv_gmail', JSON.stringify({ u, p }));
+            document.getElementById('gmail-badge').textContent = 'Connected';
+            document.getElementById('gmail-badge').className = 'badge b-ok';
+            document.getElementById('gmail-dot').classList.add('connected');
+            document.getElementById('gmail-status-text').textContent = 'Connected to ' + u;
+            notify('Gmail connected!');
+        }
+
+        function sendEmail() {
+            const to = document.getElementById('emailTo').value.trim();
+            const sub = document.getElementById('emailSubject').value.trim();
+            const body = document.getElementById('emailBody').value.trim();
+            if (!to || !sub || !body) { notify('Please fill all fields', 'warn'); return }
+            window.location.href = `mailto:${to}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+            S.emailHistory.unshift({ to, subject: sub, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+            localStorage.setItem('jv_emailhist', JSON.stringify(S.emailHistory.slice(0, 20)));
+            saveMemoryText(`Email to ${to}: "${sub}"`, 'email');
+            document.getElementById('emailTo').value = ''; document.getElementById('emailSubject').value = ''; document.getElementById('emailBody').value = '';
+            notify('Email opened in mail client!'); renderEmailHistory();
+        }
+
+        function renderEmailHistory() {
+            const el = document.getElementById('email-history'); if (!el) return;
+            el.innerHTML = S.emailHistory.slice(0, 8).map(e => `<div class="hist-item"><span class="hist-time">${e.time}</span><span class="hist-text">To: ${e.to} — ${e.subject}</span></div>`).join('') || '<div style="font-size:14px;color:var(--text3);padding:8px">No emails sent yet</div>';
+        }
+
+        function voiceComposeEmail() {
+            if (!SR) { notify('Use Chrome', 'warn'); return }
+            const synth = window.speechSynthesis;
+            function say(t, cb) { if (synth) { const u = new SpeechSynthesisUtterance(t); synth.speak(u); u.onend = cb } else cb() }
+            function hear(tgt, cb) { const r = new SR(); r.lang = 'en-IN'; r.interimResults = false; r.onresult = e => { document.getElementById(tgt).value = e.results[0][0].transcript; cb() }; r.onerror = cb; r.start() }
+            say('Who should I email?', () => hear('emailTo', () => say('What is the subject?', () => hear('emailSubject', () => say('Dictate your message.', () => hear('emailBody', () => notify('Done. Review and click Send.')))))));
+        }
+
+        // ── SOS ──
+        function openSOS() { document.getElementById('sos-modal').classList.add('show') }
+        function closeSOS() { document.getElementById('sos-modal').classList.remove('show') }
+        function confirmSOS() {
+            const phone = document.getElementById('s-ec-phone')?.value || '';
+            const msg = document.getElementById('s-sos-msg')?.value || 'I need help!';
+            if (phone) { window.open(`sms:${phone}?body=${encodeURIComponent(msg)}`); setTimeout(() => window.open(`tel:${phone}`), 500) }
+            saveMemoryText('SOS TRIGGERED', 'emergency'); notify('SOS sent!'); closeSOS();
+        }
+
+        // ── TIMELINE ──
+        function renderTimeline() {
+            const el = document.getElementById('timeline'); if (!el) return;
+            el.innerHTML = S.memories.slice(0, 5).map(m => `
+    <div class="hist-item">
+      <span class="hist-time">${m.time}</span>
+      <span class="mem-cat ${getCatClass(m.category)}" style="flex-shrink:0">${m.category}</span>
+      <span class="hist-text">${m.text}</span>
+    </div>`).join('') || '<div style="font-size:14px;color:var(--text3);padding:8px;font-weight:500">No activity yet — start using Jarvis!</div>';
+        }
+
+        // ── CHARTS ──
+        Chart.defaults.font.family = 'Nunito, system-ui, sans-serif';
+        Chart.defaults.color = '#7a5c3a';
+
+        function renderHealthChart() {
+            const ctx = document.getElementById('healthChart');
+            if (!ctx || ctx._rendered) return; ctx._rendered = true;
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            const moodData = days.map((_, i) => { const e = S.moodLog[S.moodLog.length - 7 + i]; return e ? e.score : (Math.floor(Math.random() * 3) + 2) });
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: days, datasets: [
+                        { label: 'Mood', data: moodData, borderColor: '#e07b2a', tension: 0.4, pointRadius: 5, pointBackgroundColor: '#e07b2a', borderWidth: 2.5, backgroundColor: 'rgba(224,123,42,0.08)', fill: true },
+                        { label: 'Sleep', data: [4, 5, 3, 5, 4, 3, 5], borderColor: '#3a8fd4', tension: 0.4, pointRadius: 5, pointBackgroundColor: '#3a8fd4', borderWidth: 2, backgroundColor: 'transparent', borderDash: [5, 4] },
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 10, font: { size: 12, weight: '600' }, padding: 14 } } }, scales: { y: { min: 1, max: 5, ticks: { stepSize: 1, font: { size: 11 } }, grid: { color: 'rgba(180,120,60,0.08)' } }, x: { ticks: { font: { size: 11, weight: '600' } }, grid: { display: false } } } }
+            });
+        }
+
+        function renderActivityChart() {
+            const ctx = document.getElementById('activityChart');
+            if (!ctx || ctx._rendered) return; ctx._rendered = true;
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Medicines', 'Water', 'Mood checks', 'Memories'],
+                    datasets: [{ data: [S.medTaken.length || 1, S.water || 1, S.moodLog.length || 1, S.memories.length || 1], backgroundColor: ['#2eaa72', '#3a8fd4', '#e07b2a', '#8a50d8'], borderWidth: 0, borderRadius: 6 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11, weight: '600' }, padding: 10 } } }, cutout: '62%' }
+            });
+        }
+
+        function renderWaterChartPage() {
+            const ctx = document.getElementById('waterChart');
+            if (!ctx || ctx._rendered) return; ctx._rendered = true;
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'],
+                    datasets: [{ label: 'Glasses', data: [5, 7, 6, 8, 4, 6, S.water], backgroundColor: ['rgba(58,143,212,0.2)', 'rgba(58,143,212,0.2)', 'rgba(58,143,212,0.2)', 'rgba(58,143,212,0.2)', 'rgba(58,143,212,0.2)', 'rgba(58,143,212,0.2)', 'rgba(58,143,212,0.85)'], borderColor: '#3a8fd4', borderWidth: 2, borderRadius: 8, borderSkipped: false }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { max: 10, ticks: { stepSize: 2, font: { size: 11, weight: '600' } }, grid: { color: 'rgba(180,120,60,0.08)' } }, x: { ticks: { font: { size: 11, weight: '600' } }, grid: { display: false } } } }
+            });
+        }
+
+        // ── EXPORT ──
+        function exportConfig() {
+            const name = document.getElementById('s-name')?.value || 'User';
+            const wake = document.getElementById('s-wake')?.value || 'jarvis';
+            const city = document.getElementById('s-city')?.value || 'Mavelikara';
+            const ecName = document.getElementById('s-ec-name')?.value || '';
+            const ecPhone = document.getElementById('s-ec-phone')?.value || '';
+            const ecEmail = document.getElementById('s-ec-email')?.value || '';
+            const cfg = `# Jarvis Config — paste into jarvis_v2.py\n\nCONFIG = {\n    "wake_word": "${wake}",\n    "user_name": "${name}",\n    "city": "${city}",\n    "speech_rate": 145,\n    "emergency_contact": {\n        "name": "${ecName}",\n        "phone": "${ecPhone}",\n        "email": "${ecEmail}"\n    },\n    "caregiver_email": "",\n    "speed_dial": {"mom":"${ecPhone}","ambulance":"108","police":"100"},\n    "medicines": ${JSON.stringify(S.medicines, null, 6)},\n    "water_goal": ${document.getElementById('s-water-goal')?.value || 8},\n    "weather_key": "35ee442fe9f2fba2c30670f85be2b26d",\n}\n`;
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([cfg], { type: 'text/plain' })); a.download = 'jarvis_config.py'; a.click();
+        }
+
+        // ── INIT ──
+        window.addEventListener('load', () => {
+            loadWeather(); renderTimeline(); renderWaterPage();
+            renderActivityChart(); renderWaterChartPage();
+            renderMemoryList(); renderMedList();
+            renderEmailHistory(); renderVoiceHistory();
+            document.getElementById('dash-water').textContent = S.water;
+            document.getElementById('dash-meds').textContent = S.medTaken.length;
+            document.getElementById('dash-mems').textContent = S.memories.length;
+            if (S.currentMood) document.getElementById('dash-mood').textContent = S.currentMood;
+            setUserGreeting();
+
+            const g = localStorage.getItem('jv_gmail');
+            if (g) { try { const gd = JSON.parse(g); document.getElementById('gmailUser').value = gd.u; document.getElementById('gmailPass').value = gd.p; document.getElementById('gmail-badge').textContent = 'Connected'; document.getElementById('gmail-badge').className = 'badge b-ok'; document.getElementById('gmail-dot').classList.add('connected'); document.getElementById('gmail-status-text').textContent = 'Connected to ' + gd.u; } catch (e) { } }
+
+            if ('Notification' in window) Notification.requestPermission();
+            setInterval(() => {
+                if (S.water < S.waterGoal && Notification.permission === 'granted')
+                    new Notification('💧 Jarvis Reminder', { body: `You've had ${S.water}/${S.waterGoal} glasses today. Time to drink water!`, icon: '' });
+            }, 3600000);
+        });
+    </script>
+</body>
+
+</html>

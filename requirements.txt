@@ -1,0 +1,7 @@
+SpeechRecognition
+pyttsx3
+requests
+schedule
+google-search-results
+pyperclip
+psutil
